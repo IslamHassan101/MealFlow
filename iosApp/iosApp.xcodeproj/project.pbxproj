@@ -1,0 +1,131 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A00000010000000000000001 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000020000000000000001 /* iOSApp.swift */; };
+		A00000010000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000020000000000000002 /* ContentView.swift */; };
+		A00000020000000000000001 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
+		A00000020000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A00000020000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A00000020000000000000004 /* TheMeal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheMeal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000030000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A00000040000000000000001 = {
+			isa = PBXGroup;
+			children = (A00000040000000000000002 /* iosApp */, A00000040000000000000003 /* Products */);
+			sourceTree = "<group>";
+		};
+		A00000040000000000000002 /* iosApp */ = {
+			isa = PBXGroup;
+			children = (A00000020000000000000001 /* iOSApp.swift */, A00000020000000000000002 /* ContentView.swift */, A00000020000000000000003 /* Info.plist */);
+			path = iosApp;
+			sourceTree = "<group>";
+		};
+		A00000040000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (A00000020000000000000004 /* TheMeal.app */);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A00000050000000000000001 /* TheMeal */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A000000A0000000000000002 /* Build configuration list for PBXNativeTarget "TheMeal" */;
+			buildPhases = (A00000080000000000000001 /* Compile Kotlin Framework */, A00000090000000000000001 /* Sources */, A00000030000000000000001 /* Frameworks */);
+			buildRules = ();
+			dependencies = ();
+			name = TheMeal;
+			productName = TheMeal;
+			productReference = A00000020000000000000004 /* TheMeal.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A00000060000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = A000000A0000000000000001 /* Build configuration list for PBXProject "iosApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A00000040000000000000001;
+			productRefGroup = A00000040000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A00000050000000000000001 /* TheMeal */);
+		};
+		A00000080000000000000001 /* Compile Kotlin Framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputFileListPaths = ();
+			inputPaths = ();
+			name = "Compile Kotlin Framework";
+			outputFileListPaths = ();
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :composeApp:embedAndSignAppleFrameworkForXcode\n";
+		};
+		A00000090000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A00000010000000000000001 /* iOSApp.swift in Sources */, A00000010000000000000002 /* ContentView.swift in Sources */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A000000B0000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.3;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A000000B0000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.3;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A000000B0000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = iosApp/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.themeal.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+			};
+			name = Debug;
+		};
+		A000000B0000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = iosApp/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.themeal.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+			};
+			name = Release;
+		};
+		A000000A0000000000000001 /* Build configuration list for PBXProject "iosApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A000000B0000000000000001 /* Debug */, A000000B0000000000000002 /* Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A000000A0000000000000002 /* Build configuration list for PBXNativeTarget "TheMeal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A000000B0000000000000003 /* Debug */, A000000B0000000000000004 /* Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+	};
+	rootObject = A00000060000000000000001 /* Project object */;
+}
