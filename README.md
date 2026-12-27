@@ -61,8 +61,4 @@ TheMeal/
 افتح `iosApp/iosApp.xcodeproj` في **Xcode** واضغط Run على الـ Simulator (الـ build phase بيشغّل `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` أوتوماتيك).
 
 ---
-
-## المرحلة التانية المقترحة للتعلم 🚀
-1. إضافة **Room KMP** لحفظ الوصفات المفضلة (**Favorites**) والعمل **Offline-first**.
-2. إضافة فلتر حسب البلد (**Area/Cuisine**) باستخدام `filter.php?a=...`.
-3. إضافة **DetailViewModelTest** وتغطية حالات الخطأ والـ Retry.
+DetailViewModelTest** وتغطية حالات الخطأ والـ Retry.
