@@ -18,6 +18,12 @@ class TheMealApi(
             parameter("c", category)
         }.body()
 
+    /** `a` accepts the country ("Egypt"). The cuisine name ("Egyptian") returns nothing for many of them. */
+    suspend fun filterByCountry(country: String): MealsResponseDto =
+        client.get("filter.php") {
+            parameter("a", country)
+        }.body()
+
     suspend fun searchMeals(query: String): MealsResponseDto =
         client.get("search.php") {
             parameter("s", query)

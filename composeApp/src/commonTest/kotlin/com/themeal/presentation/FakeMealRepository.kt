@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.update
 
 class FakeMealRepository(
     var shouldFailCategories: Boolean = false,
+    var shouldFailCountries: Boolean = false,
+    var shouldFailCountryMeals: Boolean = false,
     var shouldFailDetail: Boolean = false,
     var shouldFailFavorite: Boolean = false,
 ) : MealRepository {
@@ -41,6 +43,20 @@ class FakeMealRepository(
         }
         return AppResult.Success(items)
     }
+
+    override suspend fun getCountries(): AppResult<List<String>> =
+        if (shouldFailCountries) {
+            AppResult.Error(AppError.Network("No internet connection."))
+        } else {
+            AppResult.Success(listOf("Egypt", "Italy"))
+        }
+
+    override suspend fun getMealsByCountry(country: String): AppResult<List<MealSummary>> =
+        if (shouldFailCountryMeals) {
+            AppResult.Error(AppError.Network("No internet connection."))
+        } else {
+            AppResult.Success(listOf(MealSummary("40", "$country Special", "", country)))
+        }
 
     override suspend fun searchMeals(query: String): AppResult<List<MealSummary>> =
         AppResult.Success(listOf(MealSummary("30", "$query Arrabiata", "", "Italian")))

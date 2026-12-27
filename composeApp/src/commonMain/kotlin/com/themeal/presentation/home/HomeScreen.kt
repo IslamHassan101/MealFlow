@@ -44,7 +44,10 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +67,7 @@ import org.jetbrains.compose.resources.painterResource
 import themeal.composeapp.generated.resources.Res
 import themeal.composeapp.generated.resources.ic_close
 import themeal.composeapp.generated.resources.ic_favorite
+import themeal.composeapp.generated.resources.ic_public
 import themeal.composeapp.generated.resources.ic_search
 import themeal.composeapp.generated.resources.ic_shuffle
 
@@ -77,6 +81,7 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
+    var isCountryPickerOpen by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -85,6 +90,22 @@ fun HomeScreen(
                 is HomeUiEvent.ShowMessage -> snackbarHostState.showSnackbar(event.message)
             }
         }
+    }
+
+    if (isCountryPickerOpen) {
+        // Also runs when the sheet is restored after the app was killed in the background.
+        LaunchedEffect(Unit) { viewModel.onAction(HomeUiAction.CountryPickerOpened) }
+        CountryPickerSheet(
+            countries = uiState.countries,
+            selectedCountry = uiState.selectedCountry,
+            errorMessage = uiState.countriesErrorMessage,
+            onCountryClick = { country ->
+                isCountryPickerOpen = false
+                viewModel.onAction(HomeUiAction.CountrySelected(country))
+            },
+            onRetry = { viewModel.onAction(HomeUiAction.CountryPickerOpened) },
+            onDismiss = { isCountryPickerOpen = false },
+        )
     }
 
     Scaffold(
@@ -117,9 +138,14 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             AnimatedVisibility(visible = uiState.categories.isNotEmpty() && !uiState.isSearching) {
-                CategoryChipsRow(
+                FilterChipsRow(
                     categories = uiState.categories,
                     selectedCategory = uiState.selectedCategory,
+                    selectedCountry = uiState.selectedCountry,
+                    onCountryClick = {
+                        focusManager.clearFocus()
+                        isCountryPickerOpen = true
+                    },
                     onCategoryClick = { category ->
                         focusManager.clearFocus()
                         viewModel.onAction(HomeUiAction.CategorySelected(category))
@@ -147,7 +173,7 @@ fun HomeScreen(
                         subtitle = if (uiState.isSearching) {
                             "Try another dish name like Pasta, Curry, or Cake."
                         } else {
-                            "Pull down to refresh or pick another category."
+                            "Pull down to refresh or pick another category or country."
                         },
                     )
 
@@ -176,7 +202,7 @@ fun HomeScreen(
                                         text = if (uiState.isSearching) {
                                             "Results for \"${uiState.searchQuery.trim()}\""
                                         } else {
-                                            uiState.selectedCategory.orEmpty()
+                                            uiState.selectedFilter?.name.orEmpty()
                                         },
                                         style = MaterialTheme.typography.titleLarge,
                                         color = MaterialTheme.colorScheme.onBackground,
@@ -329,40 +355,26 @@ private fun SearchBar(
 }
 
 @Composable
-private fun CategoryChipsRow(
+private fun FilterChipsRow(
     categories: List<MealCategory>,
     selectedCategory: String?,
+    selectedCountry: String?,
+    onCountryClick: () -> Unit,
     onCategoryClick: (String) -> Unit,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        item(key = "country") {
+            CountryChip(selectedCountry = selectedCountry, onClick = onCountryClick)
+        }
         items(
             items = categories,
             key = { it.id },
         ) { category ->
             val isSelected = category.name == selectedCategory
-            Surface(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .border(
-                        width = 1.dp,
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                        shape = RoundedCornerShape(50),
-                    )
-                    .clickable { onCategoryClick(category.name) },
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLowest
-                },
-                shape = RoundedCornerShape(50),
-            ) {
+            FilterChip(isSelected = isSelected, onClick = { onCategoryClick(category.name) }) {
                 Row(
                     modifier = Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -390,4 +402,65 @@ private fun CategoryChipsRow(
             }
         }
     }
+}
+
+@Composable
+private fun CountryChip(
+    selectedCountry: String?,
+    onClick: () -> Unit,
+) {
+    val isSelected = selectedCountry != null
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    FilterChip(isSelected = isSelected, onClick = onClick) {
+        Row(
+            modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp).height(28.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_public),
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = selectedCountry ?: "Country",
+                style = MaterialTheme.typography.labelLarge,
+                color = contentColor,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilterChip(
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(
+                width = 1.dp,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+                shape = RoundedCornerShape(50),
+            )
+            .clickable(onClick = onClick),
+        color = if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        },
+        shape = RoundedCornerShape(50),
+        content = content,
+    )
 }

@@ -1,5 +1,6 @@
 package com.themeal.data.local
 
+import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
@@ -15,10 +16,15 @@ const val DATABASE_NAME = "themeal.db"
     entities = [
         CategoryEntity::class,
         CategoryMealEntity::class,
+        CountryEntity::class,
+        CountryMealEntity::class,
         MealEntity::class,
         FavoriteEntity::class,
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), // adds countries and country_meals
+    ],
 )
 @ColumnTypeConverters(MealConverters::class)
 @ConstructedBy(AppDatabaseConstructor::class)

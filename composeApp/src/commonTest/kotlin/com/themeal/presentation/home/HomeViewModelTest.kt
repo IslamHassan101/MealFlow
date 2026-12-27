@@ -81,6 +81,64 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun countryReplacesTheCategoryAndSurvivesASearch() = runTest {
+        val viewModel = HomeViewModel(repository = FakeMealRepository(), searchDebounceMs = 0L)
+        advanceUntilIdle()
+
+        viewModel.onAction(HomeUiAction.CountrySelected("Egypt"))
+        advanceUntilIdle()
+
+        assertEquals("Egypt", viewModel.uiState.value.selectedCountry)
+        assertNull(viewModel.uiState.value.selectedCategory)
+        assertEquals(listOf("Egypt Special"), viewModel.uiState.value.meals.map { it.name })
+
+        viewModel.onAction(HomeUiAction.SearchQueryChanged("Pasta"))
+        advanceUntilIdle()
+        viewModel.onAction(HomeUiAction.ClearSearch)
+        advanceUntilIdle()
+
+        assertEquals(listOf("Egypt Special"), viewModel.uiState.value.meals.map { it.name })
+
+        viewModel.onAction(HomeUiAction.CategorySelected("Seafood"))
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.selectedCountry)
+        assertEquals(listOf("Grilled Salmon"), viewModel.uiState.value.meals.map { it.name })
+    }
+
+    @Test
+    fun countriesLoadWhenThePickerOpensAndCanBeRetried() = runTest {
+        val repository = FakeMealRepository(shouldFailCountries = true)
+        val viewModel = HomeViewModel(repository = repository, searchDebounceMs = 0L)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.countries.isEmpty())
+
+        viewModel.onAction(HomeUiAction.CountryPickerOpened)
+        advanceUntilIdle()
+        assertEquals("No internet connection.", viewModel.uiState.value.countriesErrorMessage)
+
+        repository.shouldFailCountries = false
+        viewModel.onAction(HomeUiAction.CountryPickerOpened)
+        advanceUntilIdle()
+
+        assertEquals(listOf("Egypt", "Italy"), viewModel.uiState.value.countries)
+        assertNull(viewModel.uiState.value.countriesErrorMessage)
+    }
+
+    @Test
+    fun failedCountryDoesNotKeepTheMealsOfThePreviousFilter() = runTest {
+        val repository = FakeMealRepository(shouldFailCountryMeals = true)
+        val viewModel = HomeViewModel(repository = repository, searchDebounceMs = 0L)
+        advanceUntilIdle()
+
+        viewModel.onAction(HomeUiAction.CountrySelected("Egypt"))
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.meals.isEmpty())
+        assertEquals("No internet connection.", viewModel.uiState.value.errorMessage)
+    }
+
+    @Test
     fun surpriseMeEmitsNavigationEvent() = runTest {
         val repository = FakeMealRepository()
         val viewModel = HomeViewModel(repository = repository, searchDebounceMs = 0L)

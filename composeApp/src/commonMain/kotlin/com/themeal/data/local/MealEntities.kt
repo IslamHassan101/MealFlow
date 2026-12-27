@@ -28,6 +28,22 @@ data class CategoryMealEntity(
     val position: Int,
 )
 
+@Entity(tableName = "countries")
+data class CountryEntity(
+    @PrimaryKey val name: String,
+)
+
+/** One row of a country listing. */
+@Entity(tableName = "country_meals", primaryKeys = ["countryName", "mealId"])
+data class CountryMealEntity(
+    val countryName: String,
+    val mealId: String,
+    val name: String,
+    val thumbnailUrl: String,
+    val area: String?,
+    val position: Int,
+)
+
 /** Full recipe, saved the first time it is opened so it can be read again offline. */
 @Entity(tableName = "meals")
 data class MealEntity(

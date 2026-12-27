@@ -33,8 +33,14 @@ class MealRepositoryImplTest {
         val body = when (request.url.encodedPath.substringAfterLast('/')) {
             "categories.php" ->
                 """{"categories":[{"idCategory":"2","strCategory":"Beef"},{"idCategory":"1","strCategory":"Chicken"}]}"""
-            "filter.php" ->
-                """{"meals":[{"idMeal":"9","strMeal":"Shawarma"},{"idMeal":"3","strMeal":"Fatta"}]}"""
+            "filter.php" -> when {
+                request.url.parameters["a"] == "Egypt" ->
+                    """{"meals":[{"idMeal":"8","strMeal":"Koshari"},{"idMeal":"3","strMeal":"Fatta"}]}"""
+                request.url.parameters["c"] == "Beef" ->
+                    """{"meals":[{"idMeal":"5","strMeal":"Kofta","strCountry":"Turkey"},{"idMeal":"6","strMeal":"Hawawshi","strCountry":"Egypt"}]}"""
+                else ->
+                    """{"meals":[{"idMeal":"9","strMeal":"Shawarma","strCountry":"Syria"},{"idMeal":"3","strMeal":"Fatta","strCountry":"Egypt"}]}"""
+            }
             else ->
                 """{"meals":[{"idMeal":"$id","strMeal":"Meal $id","strInstructions":"Chop\nCook","strTags":"Quick,Easy","strIngredient1":"Rice","strMeasure1":"1 cup"}]}"""
         }
@@ -61,6 +67,24 @@ class MealRepositoryImplTest {
 
         assertEquals(listOf("Beef", "Chicken"), repository.getCategories().data().map { it.name })
         assertEquals(listOf("Shawarma", "Fatta"), repository.getMealsByCategory("Chicken").data().map { it.name })
+    }
+
+    @Test
+    fun countriesComeFromTheMealsOfEveryCategoryAndAreSaved() = runTest {
+        val expected = listOf("Egypt", "Syria", "Turkey")
+
+        assertEquals(expected, repository.getCountries().data())
+        isOnline = false
+        assertEquals(expected, repository.getCountries().data())
+    }
+
+    @Test
+    fun mealsOfACountryAreSavedForThatCountryOnly() = runTest {
+        assertEquals(listOf("Koshari", "Fatta"), repository.getMealsByCountry("Egypt").data().map { it.name })
+        isOnline = false
+
+        assertEquals(listOf("Koshari", "Fatta"), repository.getMealsByCountry("Egypt").data().map { it.name })
+        assertIs<AppResult.Error>(repository.getMealsByCountry("Syria"))
     }
 
     @Test

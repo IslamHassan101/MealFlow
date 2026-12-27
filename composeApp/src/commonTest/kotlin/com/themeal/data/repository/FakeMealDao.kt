@@ -2,6 +2,8 @@ package com.themeal.data.repository
 
 import com.themeal.data.local.CategoryEntity
 import com.themeal.data.local.CategoryMealEntity
+import com.themeal.data.local.CountryEntity
+import com.themeal.data.local.CountryMealEntity
 import com.themeal.data.local.FavoriteEntity
 import com.themeal.data.local.MealDao
 import com.themeal.data.local.MealEntity
@@ -17,6 +19,8 @@ class FakeMealDao(
 ) : MealDao {
     private var categories = emptyList<CategoryEntity>()
     private var categoryMeals = emptyList<CategoryMealEntity>()
+    private var countries = emptyList<CountryEntity>()
+    private var countryMeals = emptyList<CountryMealEntity>()
     private val meals = MutableStateFlow<Map<String, MealEntity>>(emptyMap())
     private val favorites = MutableStateFlow<Map<String, FavoriteEntity>>(emptyMap())
 
@@ -35,6 +39,21 @@ class FakeMealDao(
 
     override suspend fun deleteCategoryMeals(categoryName: String) = write {
         categoryMeals = categoryMeals.filterNot { it.categoryName == categoryName }
+    }
+
+    override suspend fun getCountries() = countries.sortedBy { it.name }
+
+    override suspend fun upsertCountries(countries: List<CountryEntity>) = write { this.countries += countries }
+
+    override suspend fun deleteCountries() = write { countries = emptyList() }
+
+    override suspend fun getCountryMeals(countryName: String) =
+        countryMeals.filter { it.countryName == countryName }.sortedBy { it.position }
+
+    override suspend fun upsertCountryMeals(meals: List<CountryMealEntity>) = write { countryMeals += meals }
+
+    override suspend fun deleteCountryMeals(countryName: String) = write {
+        countryMeals = countryMeals.filterNot { it.countryName == countryName }
     }
 
     override suspend fun getMeal(id: String) = meals.value[id]

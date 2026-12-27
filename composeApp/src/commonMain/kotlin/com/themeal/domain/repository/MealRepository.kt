@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.Flow
 interface MealRepository {
     suspend fun getCategories(): AppResult<List<MealCategory>>
     suspend fun getMealsByCategory(category: String): AppResult<List<MealSummary>>
+
+    /** Names of the countries that have at least one recipe, sorted alphabetically. */
+    suspend fun getCountries(): AppResult<List<String>>
+    suspend fun getMealsByCountry(country: String): AppResult<List<MealSummary>>
+
     suspend fun searchMeals(query: String): AppResult<List<MealSummary>>
     suspend fun getMealById(id: String): AppResult<MealDetail>
     suspend fun getRandomMeal(): AppResult<MealDetail>

@@ -39,7 +39,9 @@ class HomeViewModel(
 
     fun onAction(action: HomeUiAction) {
         when (action) {
-            is HomeUiAction.CategorySelected -> selectCategory(action.categoryName)
+            is HomeUiAction.CategorySelected -> selectFilter(MealFilter.Category(action.categoryName))
+            HomeUiAction.CountryPickerOpened -> loadCountries()
+            is HomeUiAction.CountrySelected -> selectFilter(MealFilter.Country(action.countryName))
             is HomeUiAction.SearchQueryChanged -> {
                 _uiState.update { it.copy(searchQuery = action.query) }
                 searchQueryFlow.value = action.query
@@ -65,9 +67,9 @@ class HomeViewModel(
                     if (trimmed.isNotEmpty()) {
                         searchMeals(trimmed)
                     } else {
-                        val category = _uiState.value.selectedCategory
-                        if (category != null) {
-                            loadMealsForCategory(category)
+                        val filter = _uiState.value.selectedFilter
+                        if (filter != null) {
+                            loadMeals(filter)
                         }
                     }
                 }
@@ -83,17 +85,18 @@ class HomeViewModel(
                     val categories = result.data
                     val defaultCategory = categories.firstOrNull { it.name == "Chicken" }?.name
                         ?: categories.firstOrNull()?.name
+                    val defaultFilter = defaultCategory?.let { MealFilter.Category(it) }
 
                     _uiState.update {
                         it.copy(
                             categories = categories,
-                            selectedCategory = defaultCategory,
+                            selectedFilter = defaultFilter,
                             isLoadingCategories = false,
                         )
                     }
 
-                    if (defaultCategory != null) {
-                        loadMealsForCategory(defaultCategory)
+                    if (defaultFilter != null) {
+                        loadMeals(defaultFilter)
                     } else {
                         _uiState.update { it.copy(isLoadingMeals = false, meals = emptyList()) }
                     }
@@ -111,14 +114,32 @@ class HomeViewModel(
         }
     }
 
-    private fun selectCategory(categoryName: String) {
-        if (_uiState.value.selectedCategory == categoryName && !_uiState.value.isSearching) return
-        _uiState.update { it.copy(selectedCategory = categoryName, searchQuery = "") }
-        searchQueryFlow.value = ""
-        loadMealsForCategory(categoryName)
+    /** Loaded the first time the picker opens, so the home screen does not wait for it. */
+    private fun loadCountries() {
+        val state = _uiState.value
+        if (state.countries.isNotEmpty() || state.isLoadingCountries) return
+        _uiState.update { it.copy(isLoadingCountries = true, countriesErrorMessage = null) }
+        viewModelScope.launch {
+            when (val result = repository.getCountries()) {
+                is AppResult.Success -> _uiState.update {
+                    it.copy(countries = result.data, isLoadingCountries = false)
+                }
+                is AppResult.Error -> _uiState.update {
+                    it.copy(isLoadingCountries = false, countriesErrorMessage = result.error.message)
+                }
+            }
+        }
     }
 
-    private fun loadMealsForCategory(categoryName: String, isRefresh: Boolean = false) {
+    private fun selectFilter(filter: MealFilter) {
+        if (_uiState.value.selectedFilter == filter && !_uiState.value.isSearching) return
+        // Old meals are dropped, so a failed request never shows them under the new title.
+        _uiState.update { it.copy(selectedFilter = filter, searchQuery = "", meals = emptyList()) }
+        searchQueryFlow.value = ""
+        loadMeals(filter)
+    }
+
+    private fun loadMeals(filter: MealFilter, isRefresh: Boolean = false) {
         mealsJob?.cancel()
         mealsJob = viewModelScope.launch {
             _uiState.update {
@@ -129,7 +150,11 @@ class HomeViewModel(
                 )
             }
 
-            when (val result = repository.getMealsByCategory(categoryName)) {
+            val result = when (filter) {
+                is MealFilter.Category -> repository.getMealsByCategory(filter.name)
+                is MealFilter.Country -> repository.getMealsByCountry(filter.name)
+            }
+            when (result) {
                 is AppResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -193,7 +218,7 @@ class HomeViewModel(
         when {
             state.categories.isEmpty() -> loadInitialData()
             state.isSearching -> searchMeals(state.searchQuery.trim(), isRefresh = true)
-            state.selectedCategory != null -> loadMealsForCategory(state.selectedCategory, isRefresh = true)
+            state.selectedFilter != null -> loadMeals(state.selectedFilter, isRefresh = true)
         }
     }
 
@@ -202,7 +227,7 @@ class HomeViewModel(
         when {
             state.categories.isEmpty() -> loadInitialData()
             state.isSearching -> searchMeals(state.searchQuery.trim())
-            state.selectedCategory != null -> loadMealsForCategory(state.selectedCategory)
+            state.selectedFilter != null -> loadMeals(state.selectedFilter)
             else -> loadInitialData()
         }
     }

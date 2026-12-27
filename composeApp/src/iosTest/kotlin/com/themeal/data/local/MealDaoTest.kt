@@ -58,6 +58,27 @@ class MealDaoTest {
     }
 
     @Test
+    fun replacingACountryOnlyTouchesThatCountry() = runTest {
+        fun row(country: String, id: String, position: Int) =
+            CountryMealEntity(country, id, "Meal $id", "", null, position)
+
+        dao.replaceCountryMeals("Egypt", listOf(row("Egypt", "1", 0)))
+        dao.replaceCountryMeals("Italy", listOf(row("Italy", "5", 0)))
+        dao.replaceCountryMeals("Egypt", listOf(row("Egypt", "3", 0), row("Egypt", "2", 1)))
+
+        assertEquals(listOf("3", "2"), dao.getCountryMeals("Egypt").map { it.mealId })
+        assertEquals(listOf("5"), dao.getCountryMeals("Italy").map { it.mealId })
+    }
+
+    @Test
+    fun countriesAreReplacedAndSortedByName() = runTest {
+        dao.replaceCountries(listOf(CountryEntity("Syria")))
+        dao.replaceCountries(listOf(CountryEntity("Italy"), CountryEntity("Egypt")))
+
+        assertEquals(listOf("Egypt", "Italy"), dao.getCountries().map { it.name })
+    }
+
+    @Test
     fun favoritesAreNewestFirstAndSurviveARecipeUpdate() = runTest {
         dao.saveFavorite(meal("1"), FavoriteEntity("1", savedAtMillis = 1))
         dao.saveFavorite(meal("2"), FavoriteEntity("2", savedAtMillis = 2))

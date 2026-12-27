@@ -2,6 +2,7 @@ package com.themeal.data.mapper
 
 import com.themeal.data.local.CategoryEntity
 import com.themeal.data.local.CategoryMealEntity
+import com.themeal.data.local.CountryMealEntity
 import com.themeal.data.local.IngredientEntity
 import com.themeal.data.local.MealEntity
 import com.themeal.domain.model.MealCategory
@@ -24,7 +25,7 @@ fun CategoryEntity.toDomain(): MealCategory = MealCategory(
     description = description,
 )
 
-fun MealSummary.toEntity(categoryName: String, position: Int): CategoryMealEntity = CategoryMealEntity(
+fun MealSummary.toCategoryMealEntity(categoryName: String, position: Int): CategoryMealEntity = CategoryMealEntity(
     categoryName = categoryName,
     mealId = id,
     name = name,
@@ -34,6 +35,22 @@ fun MealSummary.toEntity(categoryName: String, position: Int): CategoryMealEntit
 )
 
 fun CategoryMealEntity.toSummary(): MealSummary = MealSummary(
+    id = mealId,
+    name = name,
+    thumbnailUrl = thumbnailUrl,
+    area = area,
+)
+
+fun MealSummary.toCountryMealEntity(countryName: String, position: Int): CountryMealEntity = CountryMealEntity(
+    countryName = countryName,
+    mealId = id,
+    name = name,
+    thumbnailUrl = thumbnailUrl,
+    area = area,
+    position = position,
+)
+
+fun CountryMealEntity.toSummary(): MealSummary = MealSummary(
     id = mealId,
     name = name,
     thumbnailUrl = thumbnailUrl,

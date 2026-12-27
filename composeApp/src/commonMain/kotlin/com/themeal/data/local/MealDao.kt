@@ -43,6 +43,40 @@ interface MealDao {
         upsertCategoryMeals(meals)
     }
 
+    // Countries
+
+    @Query("SELECT * FROM countries ORDER BY name")
+    suspend fun getCountries(): List<CountryEntity>
+
+    @Upsert
+    suspend fun upsertCountries(countries: List<CountryEntity>)
+
+    @Query("DELETE FROM countries")
+    suspend fun deleteCountries()
+
+    @Transaction
+    suspend fun replaceCountries(countries: List<CountryEntity>) {
+        deleteCountries()
+        upsertCountries(countries)
+    }
+
+    // Meals listed under a country
+
+    @Query("SELECT * FROM country_meals WHERE countryName = :countryName ORDER BY position")
+    suspend fun getCountryMeals(countryName: String): List<CountryMealEntity>
+
+    @Upsert
+    suspend fun upsertCountryMeals(meals: List<CountryMealEntity>)
+
+    @Query("DELETE FROM country_meals WHERE countryName = :countryName")
+    suspend fun deleteCountryMeals(countryName: String)
+
+    @Transaction
+    suspend fun replaceCountryMeals(countryName: String, meals: List<CountryMealEntity>) {
+        deleteCountryMeals(countryName)
+        upsertCountryMeals(meals)
+    }
+
     // Full recipes
 
     @Query("SELECT * FROM meals WHERE id = :id")
