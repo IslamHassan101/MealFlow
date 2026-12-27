@@ -35,6 +35,10 @@ sealed interface AppError {
         override val message: String = "The requested recipe could not be found.",
     ) : AppError
 
+    data class Storage(
+        override val message: String = "Could not update your saved recipes. Please try again.",
+    ) : AppError
+
     data class Unknown(
         override val message: String = "Something went wrong. Please try again.",
     ) : AppError

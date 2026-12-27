@@ -1,12 +1,6 @@
 package com.themeal.presentation.home
 
-import com.themeal.core.result.AppError
-import com.themeal.core.result.AppResult
-import com.themeal.domain.model.MealCategory
-import com.themeal.domain.model.MealDetail
-import com.themeal.domain.model.MealIngredient
-import com.themeal.domain.model.MealSummary
-import com.themeal.domain.repository.MealRepository
+import com.themeal.presentation.FakeMealRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -114,54 +108,4 @@ class HomeViewModelTest {
         assertNull(viewModel.uiState.value.errorMessage)
         assertEquals("Chicken", viewModel.uiState.value.selectedCategory)
     }
-}
-
-private class FakeMealRepository(
-    var shouldFailCategories: Boolean = false,
-) : MealRepository {
-
-    override suspend fun getCategories(): AppResult<List<MealCategory>> {
-        if (shouldFailCategories) {
-            return AppResult.Error(AppError.Network("No internet connection."))
-        }
-        return AppResult.Success(
-            listOf(
-                MealCategory("1", "Beef", "", ""),
-                MealCategory("2", "Chicken", "", ""),
-                MealCategory("3", "Seafood", "", ""),
-            ),
-        )
-    }
-
-    override suspend fun getMealsByCategory(category: String): AppResult<List<MealSummary>> {
-        val items = when (category) {
-            "Chicken" -> listOf(MealSummary("10", "Chicken Curry", "", "Indian"))
-            "Seafood" -> listOf(MealSummary("20", "Grilled Salmon", "", "Norwegian"))
-            else -> emptyList()
-        }
-        return AppResult.Success(items)
-    }
-
-    override suspend fun searchMeals(query: String): AppResult<List<MealSummary>> =
-        AppResult.Success(listOf(MealSummary("30", "$query Arrabiata", "", "Italian")))
-
-    override suspend fun getMealById(id: String): AppResult<MealDetail> =
-        AppResult.Success(sampleDetail(id, "Sample Meal"))
-
-    override suspend fun getRandomMeal(): AppResult<MealDetail> =
-        AppResult.Success(sampleDetail("999", "Random Taco"))
-
-    private fun sampleDetail(id: String, name: String) = MealDetail(
-        id = id,
-        name = name,
-        category = "Dinner",
-        area = "Mexican",
-        instructions = "Cook well.",
-        steps = listOf("Cook well."),
-        thumbnailUrl = "",
-        tags = emptyList(),
-        youtubeUrl = null,
-        sourceUrl = null,
-        ingredients = listOf(MealIngredient("Tortilla", "2")),
-    )
 }

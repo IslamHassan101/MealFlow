@@ -30,10 +30,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -51,6 +55,8 @@ import com.themeal.presentation.components.ErrorState
 import org.jetbrains.compose.resources.painterResource
 import themeal.composeapp.generated.resources.Res
 import themeal.composeapp.generated.resources.ic_arrow_back
+import themeal.composeapp.generated.resources.ic_favorite
+import themeal.composeapp.generated.resources.ic_favorite_border
 import themeal.composeapp.generated.resources.ic_open_external
 import themeal.composeapp.generated.resources.ic_play
 
@@ -60,6 +66,15 @@ fun DetailScreen(
     onBack: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is DetailUiEvent.ShowMessage -> snackbarHostState.showSnackbar(event.message)
+            }
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -96,10 +111,20 @@ fun DetailScreen(
             }
 
             else -> {
-                MealDetailContent(
-                    meal = uiState.meal!!,
-                    onBack = onBack,
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    MealDetailContent(
+                        meal = uiState.meal!!,
+                        isFavorite = uiState.isFavorite,
+                        onFavoriteClick = { viewModel.onAction(DetailUiAction.FavoriteClicked) },
+                        onBack = onBack,
+                    )
+                    SnackbarHost(
+                        hostState = snackbarHostState,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding(),
+                    )
+                }
             }
         }
     }
@@ -109,6 +134,8 @@ fun DetailScreen(
 @Composable
 private fun MealDetailContent(
     meal: MealDetail,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -253,6 +280,40 @@ private fun MealDetailContent(
                 .statusBarsPadding()
                 .padding(16.dp),
         )
+
+        FavoriteButton(
+            isFavorite = isFavorite,
+            onClick = onFavoriteClick,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun FavoriteButton(
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.size(44.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        shadowElevation = 4.dp,
+    ) {
+        IconButton(onClick = onClick) {
+            Icon(
+                painter = painterResource(
+                    if (isFavorite) Res.drawable.ic_favorite else Res.drawable.ic_favorite_border,
+                ),
+                contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+                tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 

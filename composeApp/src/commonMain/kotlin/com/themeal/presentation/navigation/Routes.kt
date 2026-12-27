@@ -9,6 +9,9 @@ import kotlinx.serialization.Serializable
 data object HomeRoute
 
 @Serializable
+data object FavoritesRoute
+
+@Serializable
 data class MealDetailRoute(
     val mealId: String,
     val initialTitle: String = "",
