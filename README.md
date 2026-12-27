@@ -13,6 +13,7 @@
 | **Networking** | Ktor Client (`OkHttp` / `Darwin`) | Networking متعدد المنصات باستخدام `expect`/`actual` |
 | **Serialization** | Kotlinx Serialization | تحويل JSON إلى DTOs بأمان كامل |
 | **State & Async** | Coroutines + `StateFlow` + ViewModel (UDF/MVI) | حالة واحدة واضحة (`HomeUiState`) + `debounce` للبحث + `Channel` للأحداث |
+| **Local DB** | Room 3 KMP + `BundledSQLiteDriver` | المفضلة وفتح الوصفات من غير إنترنت، بنفس نسخة SQLite على المنصتين |
 | **DI** | Koin 4 | حقن اعتماديات خفيف وسهل الفهم في KMP |
 | **Navigation** | Navigation Compose (Type-safe routes) | تنقل بين الشاشات بـ `@Serializable` objects/classes |
 | **Images** | Coil 3 (`coil-network-ktor3`) | تحميل الصور مع crossfade باستخدام Ktor |
@@ -34,12 +35,13 @@ TheMeal/
         │       ├── App.kt                   # نقطة البداية المشتركة (Coil + Koin + Theme + NavHost)
         │       ├── core/                    # AppResult, HttpClientFactory, Platform (expect/actual)
         │       ├── domain/                  # Models + Repository interface (بدون أي مكتبات خارجية)
-        │       ├── data/                    # TheMealApi, DTOs, Mappers, MealRepositoryImpl
+        │       ├── data/                    # TheMealApi, DTOs, Room (local/), Mappers, MealRepositoryImpl
         │       ├── di/                      # Koin modules
-        │       └── presentation/            # Theme, Navigation, Components, Home, Detail
-        ├── androidMain/                     # OkHttp engine + Platform.android.kt
-        ├── iosMain/                         # Darwin engine + Platform.ios.kt + MainViewController.kt
-        └── commonTest/                      # MealMappersTest, TheMealApiTest, HomeViewModelTest
+        │       └── presentation/            # Theme, Navigation, Components, Home, Detail, Favorites
+        ├── androidMain/                     # OkHttp engine + Room builder + Platform.android.kt
+        ├── iosMain/                         # Darwin engine + Room builder + Platform.ios.kt + MainViewController.kt
+        ├── commonTest/                      # Mappers, API, Repository و ViewModels (Home, Detail, Favorites)
+        └── iosTest/                         # MealDaoTest: الـ SQL الحقيقي بتاع Room
 ```
 
 ---
@@ -55,10 +57,24 @@ TheMeal/
 ### Unit Tests
 ```bash
 ./gradlew :composeApp:testAndroidHostTest
+./gradlew :composeApp:iosSimulatorArm64Test   # اختبارات Room (محتاجة Mac + Xcode)
 ```
 
 ### iOS
 افتح `iosApp/iosApp.xcodeproj` في **Xcode** واضغط Run على الـ Simulator (الـ build phase بيشغّل `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` أوتوماتيك).
 
 ---
-DetailViewModelTest** وتغطية حالات الخطأ والـ Retry.
+
+## إزاي الـ Offline شغال
+
+| البيانات | المصدر |
+|---|---|
+| الأقسام ووصفات كل قسم | الإنترنت الأول، ولو الطلب فشل بنعرض آخر نسخة محفوظة |
+| تفاصيل الوصفة | الـ database الأول، ولو مش موجودة بنجيبها ونحفظها |
+| المفضلة | الـ database بس، والشاشات بتتحدث لوحدها عن طريق `Flow` |
+| البحث و Surprise | محتاجين إنترنت |
+
+---
+
+## الخطوة الجاية
+- فلتر حسب البلد (**Area/Cuisine**) باستخدام `filter.php?a=...`.

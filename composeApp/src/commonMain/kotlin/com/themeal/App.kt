@@ -12,8 +12,11 @@ import coil3.request.crossfade
 import com.themeal.di.appModules
 import com.themeal.presentation.detail.DetailScreen
 import com.themeal.presentation.detail.DetailViewModel
+import com.themeal.presentation.favorites.FavoritesScreen
+import com.themeal.presentation.favorites.FavoritesViewModel
 import com.themeal.presentation.home.HomeScreen
 import com.themeal.presentation.home.HomeViewModel
+import com.themeal.presentation.navigation.FavoritesRoute
 import com.themeal.presentation.navigation.HomeRoute
 import com.themeal.presentation.navigation.MealDetailRoute
 import com.themeal.presentation.theme.TheMealTheme
@@ -49,6 +52,25 @@ fun App() {
                     val viewModel: HomeViewModel = koinViewModel()
                     HomeScreen(
                         viewModel = viewModel,
+                        onMealClick = { mealId, mealTitle ->
+                            navController.navigate(
+                                MealDetailRoute(
+                                    mealId = mealId,
+                                    initialTitle = mealTitle,
+                                ),
+                            )
+                        },
+                        onFavoritesClick = {
+                            navController.navigate(FavoritesRoute) { launchSingleTop = true }
+                        },
+                    )
+                }
+
+                composable<FavoritesRoute> {
+                    val viewModel: FavoritesViewModel = koinViewModel()
+                    FavoritesScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
                         onMealClick = { mealId, mealTitle ->
                             navController.navigate(
                                 MealDetailRoute(

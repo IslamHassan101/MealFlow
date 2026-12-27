@@ -63,6 +63,7 @@ import com.themeal.presentation.components.MealCard
 import org.jetbrains.compose.resources.painterResource
 import themeal.composeapp.generated.resources.Res
 import themeal.composeapp.generated.resources.ic_close
+import themeal.composeapp.generated.resources.ic_favorite
 import themeal.composeapp.generated.resources.ic_search
 import themeal.composeapp.generated.resources.ic_shuffle
 
@@ -71,6 +72,7 @@ import themeal.composeapp.generated.resources.ic_shuffle
 fun HomeScreen(
     viewModel: HomeViewModel,
     onMealClick: (mealId: String, title: String) -> Unit,
+    onFavoritesClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -97,6 +99,7 @@ fun HomeScreen(
         ) {
             HomeHeader(
                 isPickingRandom = uiState.isPickingRandom,
+                onFavoritesClick = onFavoritesClick,
                 onSurpriseMe = { viewModel.onAction(HomeUiAction.SurpriseMeClicked) },
             )
 
@@ -217,6 +220,7 @@ fun HomeScreen(
 @Composable
 private fun HomeHeader(
     isPickingRandom: Boolean,
+    onFavoritesClick: () -> Unit,
     onSurpriseMe: () -> Unit,
 ) {
     Row(
@@ -239,7 +243,16 @@ private fun HomeHeader(
             )
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        IconButton(onClick = onFavoritesClick) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_favorite),
+                contentDescription = "Favorites",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+
+        Spacer(modifier = Modifier.width(4.dp))
 
         FilledTonalButton(
             onClick = onSurpriseMe,
